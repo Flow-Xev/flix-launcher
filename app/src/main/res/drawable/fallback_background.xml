@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Dark cinematic backdrop: near-black with a cool glow top-left and a warm one bottom-right. -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:filter="true"
-    android:gravity="fill"
-    android:src="@drawable/flix_backdrop" />

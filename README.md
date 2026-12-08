@@ -1,255 +1,277 @@
-<p align="center">
-  <img src="docs/hero.png" alt="Flix Launcher, a custom launcher for Android TV" width="100%">
-</p>
+# tvhome — the Apple TV (tvOS) experience on an Android TV box
 
-<h1 align="center">Flix Launcher</h1>
+> 🇸🇦 النسخة العربية: [README.ar.md](README.ar.md)
 
-<p align="center">
-  <b>An ad-free Android TV launcher made for watching.</b><br>
-  Press Home and you're one click from your film: the episode you're halfway through, films worth starting and your streaming apps, nothing else.<br>
-  Works on Sony BRAVIA, TCL, Hisense, Xiaomi Mi Box, Chromecast with Google TV, NVIDIA Shield and other Android TV devices.
-</p>
+**tvhome** replaces the launcher of an ordinary Android TV box with a full Apple TV–style system:
+home screen, Top Shelf, Search, Settings, Control Center, App Switcher and Apple's Aerial
+screensaver. A prayer-times screensaver for Baghdad is included as well. Everything is native
+Kotlin + Jetpack Compose. It is designed against the official tvOS Human Interface Guidelines
+and tuned to run smoothly on a cheap 2 GB Android 9 box.
 
-<p align="center">
-  <a href="https://hatrigt.github.io/flix-launcher/"><b>Website</b></a> ·
-  <a href="https://github.com/HatriGt/flix-launcher/releases/latest/download/flix-launcher.apk"><b>Download the APK</b></a>
-</p>
+![Home](docs/screenshots/home-hero.jpg)
 
-<p align="center">
-  <a href="https://github.com/HatriGt/flix-launcher/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/HatriGt/flix-launcher?style=flat-square&color=E50914"></a>
-  <a href="https://github.com/HatriGt/flix-launcher/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/HatriGt/flix-launcher/build.yml?style=flat-square&label=build"></a>
-  <img alt="Android TV 9+" src="https://img.shields.io/badge/Android%20TV-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-plain%20Views-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
-  <img alt="APK size" src="https://img.shields.io/badge/APK-~2%20MB-141414?style=flat-square">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/HatriGt/flix-launcher?style=flat-square&color=141414"></a>
-</p>
+| | |
+|---|---|
+| ![Rows](docs/screenshots/home-rows.jpg) | ![Movies tab](docs/screenshots/movies-tab.jpg) |
+| ![Product page](docs/screenshots/product-page.jpg) | ![Search](docs/screenshots/search.jpg) |
+| ![Control Center](docs/screenshots/control-center.jpg) | ![Settings](docs/screenshots/settings-screensaver.jpg) |
+| ![Prayer screensaver](docs/screenshots/prayer-screensaver.jpg) | ![Action sheet](docs/screenshots/action-sheet.jpg) |
 
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#make-it-your-home-screen">Set as home</a> ·
-  <a href="#settings">Settings</a> ·
-  <a href="#build-from-source">Build</a> ·
-  <a href="#faq">FAQ</a>
-</p>
+> Not affiliated with, endorsed by, or connected to Apple Inc. "Apple TV", "tvOS" and "SF Pro" are
+> trademarks of Apple Inc. This is a personal design study.
 
 ---
 
-## What's new in this build
+## 🤖 Rebuild it with AI: one copyable prompt
 
-- **Open any movie in any app, even ones with no link.** For apps like Castle or Anifam, Flix opens the app and uses its accessibility service to open the app's search, type the title, submit it and tap the first result named like the title. Turn the Flix accessibility service on once; "Watch with…" has an *Auto-type search in apps* switch for apps that ignore search links.
-- **Full weather screen.** OK on the weather chip: animated sky (clear, cloudy, rain, storm, snow, fog, day and night), big temperature, hourly strip with rain chance, next days, humidity, wind, sunrise and sunset.
-- **Google TV style home.** Flat tab row, larger hero with a Watch now button, apps sitting straight on the page.
+**[docs/MASTER-PROMPT.md](docs/MASTER-PROMPT.md)** is a single prompt you can copy (Arabic:
+[MASTER-PROMPT.ar.md](docs/MASTER-PROMPT.ar.md)). Paste it into Claude Code, Cursor, Codex or a
+similar tool and it builds this whole system phase by phase. Prefer smaller steps? Use
+[docs/PROMPTS.md](docs/PROMPTS.md) ([العربية](docs/PROMPTS.ar.md)).
 
-## Why Flix
-
-A TV is for watching, but the stock Google TV home screen fills itself with ads and promoted apps, and it's slow on cheap TVs. Flix Launcher is a custom Android TV launcher built around what you actually watch. It replaces the stock one with one calm, fast screen: your favourite apps on top, films and shows underneath, and a moving scenic background when you're not using it.
-
-It's small (an APK of about 2 MB, with only RecyclerView, ZXing for the sign-in QR code, the profile installer and Media3 for live TV as dependencies) and frugal: about 54 MB of memory on a 2 GB TV, because every icon is redrawn once into a GPU bitmap and artwork only loads for the card you're looking at.
-
-## See it
-
-<p align="center">
-  <img src="docs/home.webp" alt="Flix home screen: your apps on top, Continue watching and Top 10 rows over a scenic background" width="100%">
-</p>
-
-<p align="center">
-  <img src="docs/shows.webp" alt="Shows tab: the focused title widens with its artwork, year, length, genres and progress" width="49%">
-  <img src="docs/tv.webp" alt="TV tab: Nuvio+IPTV channels with logos, what's on now and a time bar, the channel playing behind" width="49%">
-</p>
-
-<p align="center">
-  <img src="docs/setup.webp" alt="First-run setup: one step at a time, here making the Home button open Flix" width="49%">
-  <img src="docs/settings.webp" alt="Flix settings: sections, wallpaper list and searching for trailer settings" width="49%">
-</p>
-
-<p align="center"><sub>Captured on a Sony BRAVIA (Android TV 14, 2 GB). Home, Shows, TV (with Nuvio+IPTV), setup and settings.</sub></p>
+---
 
 ## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🏠 Home
-- **Favourites row** of your apps, in the order you choose
-- **Apps grid** on the home screen itself: no separate page, no wait
-- **Colour glow** on the selected app, taken from its own icon
-- Icon shape, size, app names and focus animation are all adjustable
-- Home key always comes back to Flix, even on Google TV
-
-</td>
-<td width="50%" valign="top">
-
-### 🎬 Films & shows
-- **Featured carousel** of top-rated titles, on or off
-- **Rows from any Stremio-compatible addon**; Cinemeta's popular lists are the default
-- **Top 10** row and genre filter
-- **Continue watching** from your Nuvio account, with progress bars
-- **Trailers** play behind the selected title, with sound and start delay options
-- OK opens the title in [Nuvio](https://nuvio.tv)
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 📺 Live TV (with Nuvio+IPTV)
-- A **TV tab** with your Nuvio+IPTV channels: Recently watched first, then the groups you keep visible
-- Each channel shows its logo and what's on now, with a time bar and what's next
-- Rest on a channel and it plays full screen behind the page, like a trailer; OK watches it in Nuvio+IPTV
-- Hold OK to hide a channel. Read through Nuvio+IPTV's Setup Sync, with your Nuvio sign-in
-
-### 🌄 Backgrounds
-- **About 270 aerial videos** (Apple TV, Amazon and community aerials): nature, sea, cities, space and art
-- **Photo backgrounds** from the Bing archive: landscapes or cities
-- Streamed when shown, never stored, so they take no space
-- Fades into a full-screen scenery mode when idle
-
-</td>
-<td valign="top">
-
-### ⏰ At a glance
-- Clock in three styles, 12 or 24-hour
-- Greeting, date and sunrise/sunset arc
-- Weather and 3-day forecast (no API key; via wttr.in)
-- **Searchable settings**: type "trailer" or "clock" and jump straight there
-- Add addons from your phone over the home network
-
-</td>
-</tr>
-</table>
-
-## Install
-
-1. Download `flix-launcher-<version>.apk` from the [latest release](https://github.com/HatriGt/flix-launcher/releases/latest).
-2. Install it on the TV, either with a sideloading app (Downloader, Send Files to TV) or over adb:
-
-   ```bash
-   adb connect <tv-ip>:5555
-   adb install flix-launcher-1.0.19.apk
-   ```
-
-**Needs:** Android TV 9 (API 28) or newer. [Nuvio](https://nuvio.tv) is optional and only needed for opening titles and Continue watching.
-
-## Make it your home screen
-
-Google TV sends the Home button to its own launcher, whatever the default is. Flix handles this with a small accessibility service that only listens for the Home key.
-
-1. On the TV, open **Settings → Accessibility → Flix Launcher** and switch it on.
-2. *(Recommended)* Let Flix switch that service back on by itself after updates:
-
-   ```bash
-   adb shell pm grant com.flix.launcher android.permission.WRITE_SECURE_SETTINGS
-   ```
-
-That's it: press Home and Flix opens. Keep the stock Google TV home installed; Google TV shows a recovery screen when it's disabled.
-
-## Settings
-
-Open them from the settings button at the end of the top bar.
-
-| Section | What you can change |
+| Surface | What it does |
 |---|---|
-| **Home screen** | Icon shape and size, app names, colour glow, focus animation, All apps tile |
-| **Movies & shows** | Nuvio account, addon rows and order, featured carousel, Continue watching, Top 10, genre, trailers (on/off, delay, sound), backdrop preview, poster size, hidden titles |
-| **Clock & weather** | Clock style and format, greeting, date, sun arc, weather, forecast, units |
-| **Wallpaper** | Photos, aerial video by category, or plain; shuffle, dimming, scene names, idle timer |
-| **About** | Back up and restore every setting, favourite and addon row |
+| **Home** | Floating Liquid Glass tab bar (Search · Home · Movies · TV Shows · Apps · Settings) with a sliding focus pill and a clock. Full-bleed hero carousel shows real TMDB content (title logo, metadata, **Play** / **More Info**). Below it: Your Apps, Trending Now, Top on Netflix, Top on Prime Video, Popular Movies, Popular TV Shows. |
+| **Movies / TV Shows** | A hero plus trending, top-rated and genre rows. Selecting a card opens a product page. |
+| **Apps** | tvOS-style 5-column app grid. Hold OK for jiggle mode to reorder; the action sheet offers Move / Hide / App Info / Uninstall. |
+| **Search** | tvOS linear keyboard. Results include installed apps and TMDB movies & shows. The product page has a trailer button that opens YouTube. |
+| **Settings** | tvOS Settings with app-icon tiles per section. Every row reads or writes real system state (display mode, network, screensaver, apps, language…). |
+| **Control Center** | **Hold Home** from any app: clock, Sleep, Screen Saver, Network, Bluetooth, Search, Settings and a volume slider. |
+| **App Switcher** | **Double-press Home**: recent apps as cards. Press Up on a card to close that app. |
+| **Aerial screensaver** | Apple's own aerial videos (114 clips, streamed from Apple's servers) with location captions and a clock. |
+| **Prayer Times screensaver** | Aerial video background with Baghdad prayer times (Shia/Jafari method), calculated offline. The next prayer is shown as the "focused" tile with a countdown and a progress bar. Also shows the clock, Gregorian + Hijri date, Baghdad weather and an Instagram follower counter. |
 
-## Build from source
+Design rules come from [`docs/HIG-tvOS.md`](docs/HIG-tvOS.md), a binding spec distilled from all
+102 HIG pages that contain tvOS guidance. It covers safe areas, the tvOS type scale, grid sizes,
+tab-bar metrics, focus states, parallax and Liquid Glass.
+
+---
+
+## Requirements
+
+| Item | Version / note |
+|---|---|
+| Android TV device | Android 8.0+ (minSdk 26). Developed and tuned on a low-end Android 9 TV box with 2 GB RAM. |
+| JDK | 21 (Android Studio's bundled JBR works) |
+| Android SDK | Platform 36 + build-tools |
+| `adb` | Platform-tools, on your `PATH` |
+| TMDB account | Free API **Read Access Token** from <https://www.themoviedb.org/settings/api> |
+
+---
+
+## 1 · Build
 
 ```bash
-git clone https://github.com/HatriGt/flix-launcher.git
-cd flix-launcher
-./gradlew assembleRelease
-# app/build/outputs/apk/release/app-release.apk
+git clone <this repo> tvhome && cd tvhome
+
+# local.properties is git-ignored — create it:
+cat > local.properties <<'EOF'
+sdk.dir=/path/to/Android/sdk
+TMDB_READ_TOKEN=eyJhbGciOi...your TMDB read token...
+INSTAGRAM_HANDLE=yourhandle   # optional, for the prayer screensaver
+EOF
+
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"   # JDK 21
+./gradlew :app:testReleaseUnitTest :app:assembleRelease
+# → app/build/outputs/apk/release/app-release.apk
 ```
 
-Requirements: JDK 17 and the Android SDK (compile SDK 35). The release build is minified with R8 and ships a baseline profile for a fast first start.
+**Always install the release build.** It is minified with R8 and signed with the debug key so
+it installs directly. A debuggable Compose build is visibly slower on low-end TV hardware.
 
-<details>
-<summary><b>Project layout</b></summary>
+---
 
-| File | Role |
+## 2 · Install on the TV box
+
+Enable **Developer options → USB/Network debugging** on the box, then:
+
+```bash
+adb connect <box-ip>:5555          # or plug in USB
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+### Make it the Home screen
+
+```bash
+adb shell cmd package set-home-activity com.hamad.tvhome/.MainActivity
+# The stock Google TV launcher outranks third-party launchers — disable it (reversible):
+adb shell pm disable-user --user 0 com.google.android.tvlauncher
+adb shell input keyevent KEYCODE_HOME
+```
+
+### Enable Control Center + App Switcher (system-wide)
+
+These run as an accessibility service in their own process, so they work over any app.
+
+```bash
+adb shell settings put secure enabled_accessibility_services \
+  com.hamad.tvhome/com.hamad.tvhome.system.SystemUiService
+adb shell settings put secure accessibility_enabled 1
+adb shell appops set com.hamad.tvhome GET_USAGE_STATS allow      # recent apps for the switcher
+```
+
+### Permissions for Settings (so it can change things directly)
+
+```bash
+adb shell pm grant com.hamad.tvhome android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.hamad.tvhome WRITE_SETTINGS allow
+```
+
+### Choose the screensaver
+
+```bash
+# Prayer Times dashboard (over Aerial video):
+adb shell settings put secure screensaver_components \
+  com.hamad.tvhome/com.hamad.tvhome.dashboard.PrayerDashboardDream
+# …or plain Aerial:
+# com.hamad.tvhome/com.hamad.tvhome.aerial.AerialDreamService
+adb shell settings put secure screensaver_enabled 1
+
+# Preview it now:
+adb shell am start -n com.android.systemui/.Somnambulator
+```
+
+You can also pick the screensaver, its start delay and its options inside **Settings → Screen Saver**.
+
+### Optional: keep the clock correct after power cuts
+
+Boxes without an RTC battery boot at their factory date. With encrypted Private DNS enabled,
+that wrong date breaks DNS, so the clock can never sync. Point NTP at an IP address:
+
+```bash
+adb shell settings put global ntp_server 162.159.200.123   # time.cloudflare.com
+```
+
+---
+
+## 3 · Remote control map
+
+| Button | Action |
 |---|---|
-| `MainActivity.kt` | The home screen: dock, apps grid, rows, idle scenery |
-| `AppRepository.kt` | Lists apps and redraws their icons once into compact GPU bitmaps |
-| `MovieRows.kt`, `PosterAdapter.kt`, `Billboard.kt` | Film and show rows, cards and the featured carousel |
-| `Catalog.kt`, `Addons.kt` | Stremio-compatible catalogue loading, cached for six hours |
-| `NuvioAccount.kt`, `NuvioLoginActivity.kt` | Nuvio sign-in (QR code or email) and Continue watching |
-| `Trailer.kt`, `TrailerService.kt` | Trailer playback in a separate process, so it never costs the home screen memory |
-| `VideoFeed.kt`, `WallpaperFeed.kt`, `SceneryPlayer.kt` | Aerial video and photo backgrounds |
-| `SettingsActivity.kt`, `FlixSettings.kt` | Searchable settings and their stored values |
-| `HomeKeyService.kt`, `HomeGuard.kt` | Bringing the Home key back to Flix on Google TV |
+| D-pad | Move focus |
+| OK | Open / select |
+| Hold OK | Jiggle mode (reorder apps) / more options |
+| Back | Go up one level; on the Home tab bar it does nothing |
+| Home | Back to the Home tab |
+| Hold Home | Control Center |
+| Double-press Home | App Switcher |
+| Menu / Play-Pause | Action sheet for the focused app |
 
-</details>
+---
 
-## FAQ
+## 4 · Configuration
 
-<details>
-<summary><b>Does Flix collect any data?</b></summary>
+| What | Where |
+|---|---|
+| TMDB token | `local.properties` → `TMDB_READ_TOKEN`, exposed to code as `BuildConfig.TMDB_READ_TOKEN` |
+| Content region (Netflix/Prime rows) | Settings → Home Screen → Top Shelf Region, stored in `prefs/LauncherPrefs.kt` |
+| Prayer city & method | `prayer/PrayerTimes.kt` → `PrayerConfig.BaghdadJafari` (lat/lon, UTC offset, Fajr/Isha/Maghrib angles) |
+| Weather cities | `dashboard/DashboardData.kt` → `CITIES` (Open-Meteo, no key) |
+| Instagram account | `local.properties` → `INSTAGRAM_HANDLE=yourhandle` (blank = hidden) |
+| Hidden apps, click sounds, screensaver options | Settings app (stored in `LauncherPrefs`) |
 
-No. There are no analytics or ads. It talks only to the services it shows: your addons, Cinemeta, Nuvio (if you sign in), wttr.in for weather, the aerial video lists on GitHub, and YouTube for trailers.
-</details>
+---
 
-<details>
-<summary><b>What does OK on a title open?</b></summary>
+## 5 · Project structure
 
-Since 1.0.2, OK on a film opens Nuvio's stream list directly. A series opens its page so you can pick an episode; a Continue watching episode goes straight to its streams.
-</details>
+```
+app/src/main/java/com/hamad/tvhome/
+├── design/      tvOS design kit: TvType (HIG type scale), TvColors, TvDims, LiquidGlass, TvButton/TvRow
+├── ui/ home/    Home screen: tab bar, hero carousel, rows, app grid, focus motion, content repository
+├── search/      Search app: linear keyboard, results, product page
+├── settings/    Settings app: pages, icon tiles, system info readers
+├── system/      Accessibility service: Home-key router, Control Center, App Switcher overlays
+├── aerial/      Aerial screensaver: Apple catalogue (.tar/plist), ExoPlayer playback, TLS for Apple's CA
+├── dashboard/   Prayer-times screensaver: layout, weather + Instagram data, Arabic formatting
+├── prayer/      Offline prayer-time astronomy (PrayTimes algorithm) + schedule logic
+├── tmdb/        TMDB v3 client (trending, providers, search, details, title logos)
+├── prefs/       LauncherPrefs (shared settings, StateFlow)
+└── AppRepository, OrderStore, GridNav, MainActivity, HomeViewModel
+docs/HIG-tvOS.md   the binding design spec
+AGENTS.md          instructions for AI coding agents (also AGENTS.ar.md)
+docs/PROMPTS.md    the prompt playbook to rebuild this with an LLM (also PROMPTS.ar.md)
+docs/MASTER-PROMPT.md  one complete copyable prompt for the whole system (also MASTER-PROMPT.ar.md)
+```
 
-<details>
-<summary><b>How much space do video backgrounds take?</b></summary>
+---
 
-None. They stream when shown and are never saved; only a small list of addresses is kept, refreshed weekly.
-</details>
+## 6 · Data sources (real data only)
 
-<details>
-<summary><b>How do I move my settings to another TV or a fresh install?</b></summary>
+| Data | Source | Notes |
+|---|---|---|
+| Movies & shows | TMDB API v3 | Requires attribution: *This product uses the TMDB API but is not endorsed or certified by TMDB.* |
+| Aerial videos | `sylvan.apple.com` (Apple's public tvOS feed) | Streamed, never redistributed. Apple's root CA is bundled for that host only. |
+| Prayer times | Computed on-device | PrayTimes algorithm, Jafari angles (Fajr 16°, Maghrib 4°, Isha 14°). Unit-tested against Aladhan to within 1 minute. |
+| Weather | Open-Meteo | Free, no key |
+| Instagram followers | Public profile page | Logged-out Instagram only exposes the rounded figure (e.g. "14K"). The exact count needs the official Instagram Graph API. |
+| Hijri date / Ramadan | ICU `IslamicCalendar` (Umm al-Qura) | |
 
-**Settings → About → Back up settings** saves everything except your Nuvio sign-in to `Android/data/com.flix.launcher/files/backups`, with a copy in `Download/FlixLauncher`. On the other TV, copy the file into that same backups folder (for example `adb push flix-backup-*.json /sdcard/Android/data/com.flix.launcher/files/backups/`) and choose **Restore settings**.
-</details>
+When a source fails, the UI hides that element. It never shows invented numbers.
 
-<details>
-<summary><b>How do I go back to the stock launcher?</b></summary>
+---
 
-Switch off Flix in **Settings → Accessibility**, or uninstall it.
-</details>
+## 7 · Performance (measured on a 2 GB Android 9 box)
 
-<details>
-<summary><b>How do I remove ads from the Google TV home screen?</b></summary>
+| Metric | Result |
+|---|---|
+| Home at rest | **0 frames** rendered, 0 % CPU (no idle animations at all) |
+| Row navigation | ~2 % janky frames, p90 13–16 ms |
+| Tab switch | worst frame 24 ms. Pages are kept composed and prefetched; the focus pill slides. |
+| Prayer screensaver | redraws once a minute |
 
-Install Flix Launcher and make it your home screen (see [Make it your home screen](#make-it-your-home-screen)). The Home button then opens Flix, which has no ads or sponsored rows. The stock launcher stays installed, unused.
-</details>
+How: graphicsLayer-only animations, ≤ 2 full-screen layers, pre-baked hero scrims, size-capped
+image decoding, and the accessibility service in its own process (`:system`), so key filtering
+never waits on the UI thread.
 
-<details>
-<summary><b>Does it work with Nuvio, NuvioPlusIPTV and Stremio addons?</b></summary>
+---
 
-Yes. Sign in with your Nuvio account to get Continue watching and your addons' rows on the home screen, and OK on a title opens it in Nuvio. It works with Nuvio from GitHub, the Play Store and the NuvioPlusIPTV fork. Rows come from any Stremio-protocol addon you've added in Nuvio.
-</details>
+## 8 · Tests
 
-<details>
-<summary><b>Which TVs does it run on?</b></summary>
+```bash
+./gradlew :app:testReleaseUnitTest
+```
 
-Any Android TV device on Android 9 or later: Sony BRAVIA, TCL, Hisense, Philips, Xiaomi Mi Box and Mi TV Stick, Chromecast with Google TV, NVIDIA Shield and Onn boxes. It's tuned for TVs with only 2 GB of memory.
-</details>
+The 64 unit tests cover grid navigation, row scrolling, prayer-time astronomy (vs Aladhan),
+prayer schedule, Arabic plural/number formatting, the Home-key router, recents ordering and Aerial
+catalogue parsing.
 
-<details>
-<summary><b>How does it update?</b></summary>
+---
 
-Flix updates itself from this repository's releases: a new version downloads in the background, and an "Update ready" pill appears on the home screen. It installs while the TV is idle, or when you press OK on the pill.
-</details>
+## 9 · Uninstall / restore the stock launcher
 
-## Acknowledgements
+```bash
+adb shell pm enable com.google.android.tvlauncher
+adb shell settings put secure enabled_accessibility_services ""
+adb uninstall com.hamad.tvhome
+# packages removed with "pm uninstall --user 0 <pkg>" come back with:
+adb shell cmd package install-existing <pkg>
+```
 
-- [Aerial Views](https://github.com/theothernt/AerialViews) for its public aerial video lists
-- [Cinemeta](https://v3-cinemeta.strem.io) and the Stremio addon protocol
-- [npanuhin/Bing-Wallpaper-Archive](https://github.com/npanuhin/Bing-Wallpaper-Archive) for the photo archive
-- [wttr.in](https://wttr.in) for weather
+---
 
-Flix Launcher isn't affiliated with Netflix, Google, Stremio or Nuvio. Film artwork, trailers and wallpapers belong to their owners and are loaded from their sources at run time; the app only bundles small preview thumbnails for the wallpaper list.
+## 10 · Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Hold Home / double Home stopped working after an update | `adb install -r` and `am force-stop` both unbind the accessibility service. Re-run the two `settings put secure …` commands; if it still doesn't bind, `adb reboot`. |
+| Screenshots of the screensaver show black video | Normal: Many TV boxes render video on a hardware plane that `screencap` can't see. Check on the TV, or use an emulator. |
+| `adb shell input keyevent` doesn't trigger Control Center | Injected keys bypass the accessibility key filter. Use the real remote (or `uinput` on an emulator). |
+| Clock shows 2017 after a power cut | See "keep the clock correct" above. |
+| Prayer card / dashboard hidden | The card hides itself while the system clock is unset (year < 2025), so it never shows wrong times. |
+
+---
+
+## ⚠️ Before you publish this repo
+
+- **SF Pro / SF Arabic fonts** (`app/src/main/res/font/sf_*`) are Apple-licensed for Apple
+  platforms only. Remove them from any public fork and swap in an open font (e.g. Inter / IBM Plex
+  Sans Arabic) by changing `design/Tv.kt → TvFonts`.
+- `local.properties` holds your TMDB token and is git-ignored. Keep it that way.
 
 ## License
 
-[MIT](LICENSE) © HatriGt
+Personal project; no license granted yet. Add one before publishing.

@@ -1,2 +1,0 @@
-HSPLcom/flix/tv/**;->**(**)**
-Lcom/flix/tv/**;

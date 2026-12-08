@@ -1,66 +1,71 @@
 import java.util.Properties
 
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
-
-// Release signing comes from local.properties (flix.*) or FLIX_* environment variables,
-// never from the repo. Without them, release builds fall back to the debug key so anyone
-// can still build and sideload, but those APKs can't update an officially signed install.
-val signing = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}
-fun secret(key: String) = signing.getProperty("flix.$key") ?: System.getenv("FLIX_" + key.uppercase())
 
 android {
-    namespace = "com.flix.launcher"
-    compileSdk = 35
+    namespace = "com.hamad.tvhome"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.flix.launcher"
-        minSdk = 28
-        targetSdk = 35
-        versionCode = 26
-        versionName = "1.0.25"
-    }
-
-    signingConfigs {
-        create("release") {
-            secret("storeFile")?.let { storeFile = rootProject.file(it) }
-            storePassword = secret("storePassword")
-            keyAlias = secret("keyAlias")
-            keyPassword = secret("keyPassword")
-        }
+        applicationId = "com.hamad.tvhome"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+        resourceConfigurations += setOf("en")
+        buildConfigField("String", "INSTAGRAM_HANDLE", "\"${localProps.getProperty("INSTAGRAM_HANDLE", "")}\"")
+        buildConfigField("String", "TMDB_READ_TOKEN", "\"${localProps.getProperty("TMDB_READ_TOKEN", "")}\"")
+        // Lets parallel worktrees install side by side on one emulator: -PidSuffix=.cc
+        providers.gradleProperty("idSuffix").orNull?.let { applicationIdSuffix = it }
     }
 
     buildTypes {
+        // The box is a 2 GB low-end TV box: a debuggable Compose build is visibly
+        // slower there, so the installed build is release (R8) signed with the debug key.
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            val release = signingConfigs.getByName("release")
-            // Never ship a debug-signed release by accident: without the release key the build stops,
-            // unless debug signing is asked for explicitly (CI test builds, which aren't published).
-            signingConfig = when {
-                release.storeFile?.exists() == true -> release
-                project.hasProperty("allowDebugSigning") -> signingConfigs.getByName("debug")
-                else -> throw GradleException("Release key not found: set flix.storeFile etc. in local.properties or FLIX_* env vars (or pass -PallowDebugSigning for a test build)")
-            }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    lint { abortOnError = false }
 }
 
 dependencies {
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("com.google.zxing:core:3.5.3")
-    implementation("androidx.profileinstaller:profileinstaller:1.3.1")
-    // Live TV preview: IPTV streams (MPEG-TS and HLS) with reconnects; Android's MediaPlayer can't.
-    implementation("androidx.media3:media3-exoplayer:1.4.1")
-    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation(platform("androidx.compose:compose-bom:2026.05.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-ui:1.8.0")
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    testImplementation("junit:junit:4.13.2")
 }
