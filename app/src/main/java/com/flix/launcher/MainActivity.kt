@@ -699,7 +699,7 @@ class MainActivity : Activity() {
         trailer.stop()
         main.removeCallbacks(pauseForBackdrop)
         player?.pause()
-        Watch.choose(this, title, details = details, options =
+        Watch.play(this, title, details = details, options =
             android.app.ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle())
     }
 
@@ -819,7 +819,7 @@ class MainActivity : Activity() {
 
     private fun setUpRow(id: Int, adapter: AppAdapter): RecyclerView =
         findViewById<RecyclerView>(id).apply {
-            layoutManager = LinearLayoutManager(this@MainActivity, RecyclerView.HORIZONTAL, false)
+            layoutManager = if (this is FadeRow) FadeRowLayout(this@MainActivity) else LinearLayoutManager(this@MainActivity, RecyclerView.HORIZONTAL, false)
             this.adapter = adapter
             itemAnimator = null
             setHasFixedSize(true)
@@ -1331,7 +1331,7 @@ class MainActivity : Activity() {
         val today = report.days.firstOrNull()
         findViewById<TextView>(R.id.weather_place).text =
             report.place + (today?.let { "  ·  H ${t(it.high)}° L ${t(it.low)}°" } ?: "")
-        findViewById<TextView>(R.id.weather_icon).text = report.icon
+        findViewById<WeatherIcon>(R.id.weather_icon).set(report.icon, report.isDay)
         findViewById<TextView>(R.id.weather_temp).text = "${t(report.temperature)}°"
         findViewById<TextView>(R.id.weather_condition).text =
             report.condition + if (report.rainChance >= 30) "  ·  💧${report.rainChance}%" else ""
@@ -1357,7 +1357,7 @@ class MainActivity : Activity() {
 
         val card = findViewById<View>(R.id.weather_card)
         // OK on the chip opens the full forecast with the animated sky.
-        card.setOnClickListener { open(Intent(this, WeatherActivity::class.java)) }
+        card.setOnClickListener { WeatherActivity.open(this) { open(Intent(this, WeatherActivity::class.java)) } }
         card.setOnFocusChangeListener { v, has -> v.animate().scaleX(if (has) 1.07f else 1f).scaleY(if (has) 1.07f else 1f).setDuration(150).start() }
         if (card.alpha < 1f) {
             card.translationY = -10 * resources.displayMetrics.density

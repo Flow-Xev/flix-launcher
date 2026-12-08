@@ -379,6 +379,9 @@ class SettingsActivity : Activity() {
             add(Entry(1, null, "profile picture avatar face image photo cartoon character") { pictureRow(profile) })
         }
         add(Entry(1, null, "Addons rows catalogues order choose") { rowsCard() })
+        act(1, "Opening movies", "Open movies with", "Pick the app, or ask every time", R.drawable.ic_o_play, "default always app castle eleph anifam hotstar watch") {
+            Watch.chooseDefault(this@SettingsActivity)
+        }
         opt(1, "On the home screen", FlixSettings.SUGGESTIONS, R.drawable.ic_o_rows, "films movies series")
         if (LiveTv.installed(this@SettingsActivity)) opt(1, "On the home screen", FlixSettings.LIVE_TV, R.drawable.ic_o_tv, "live tv channels iptv nuvio+iptv guide epg")
         opt(1, "On the home screen", FlixSettings.BILLBOARD, R.drawable.ic_o_layers, "carousel billboard banner featured hero slideshow poster")

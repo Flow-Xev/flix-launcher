@@ -221,7 +221,7 @@ class SearchActivity : Activity() {
         }
     }
 
-    private fun open(title: Catalog.Title) = Watch.choose(this, title)
+    private fun open(title: Catalog.Title) = Watch.play(this, title)
 
     // ---- Voice ----
 

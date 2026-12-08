@@ -287,10 +287,10 @@
                 android:paddingEnd="18dp"
                 android:paddingBottom="8dp">
 
-                <TextView
+                <com.flix.launcher.WeatherIcon
                     android:id="@+id/weather_icon"
-                    style="@style/Flix.Text"
-                    android:textSize="18sp" />
+                    android:layout_width="34dp"
+                    android:layout_height="34dp" />
 
                 <TextView
                     android:id="@+id/weather_temp"
@@ -412,15 +412,13 @@
                     android:orientation="horizontal"
                     android:paddingEnd="14dp">
 
-                <androidx.recyclerview.widget.RecyclerView
+                <com.flix.launcher.FadeRow
                     android:id="@+id/favorites"
-                    android:fadingEdgeLength="72dp"
-                    android:requiresFadingEdge="horizontal"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="124dp"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
+                    android:clipChildren="true"
+                    android:clipToPadding="true"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
                     android:paddingEnd="8dp" />
