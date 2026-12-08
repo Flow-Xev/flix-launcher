@@ -14,7 +14,7 @@ import java.util.Locale
  * than opening a potentially incorrect movie.
  */
 object AutoSearch {
-    private enum class Phase { FIND_SEARCH, TYPE_QUERY, SUBMIT, FIND_RESULT }
+    enum class Phase { FIND_SEARCH, TYPE_QUERY, SUBMIT, FIND_RESULT }
 
     class Job(val pkg: String, val query: String) {
         val expires = SystemClock.uptimeMillis() + 45_000L
