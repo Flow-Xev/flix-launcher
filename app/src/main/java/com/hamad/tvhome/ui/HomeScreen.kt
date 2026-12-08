@@ -64,6 +64,16 @@ fun HomeScreen(vm: HomeViewModel) {
     val scope = rememberCoroutineScope()
     val keys = remember { KeyRouter(vm, scope) }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(vm) {
+        val am = view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        androidx.compose.runtime.snapshotFlow { vm.spokenFocus() }.collect { text ->
+            val speaking = am.getEnabledAccessibilityServiceList(
+                android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN,
+            ).isNotEmpty()
+            if (speaking && text.isNotEmpty()) view.announceForAccessibility(text)
+        }
+    }
 
     val (shownTab, contentAlpha) = rememberShownTab(vm)
     // Every tab page stays composed once built; a switch only changes which layer is drawn, so it

@@ -26,6 +26,7 @@ enum class CcKind(@StringRes val label: Int, @DrawableRes val glyph: Int, val wi
     Bluetooth(R.string.sys_cc_bluetooth, R.drawable.sys_bluetooth),
     Search(R.string.sys_cc_search, R.drawable.sys_search),
     Settings(R.string.sys_cc_settings, R.drawable.sys_gear),
+    Buttons(R.string.sys_cc_buttons, R.drawable.sys_gear),
     Volume(R.string.sys_cc_volume, R.drawable.sys_speaker, wide = true),
 }
 
@@ -60,7 +61,7 @@ class SystemControls(private val service: AccessibilityService) {
         CcKind.ScreenSaver -> resolves(screenSaverIntent)
         CcKind.Network -> resolves(wifiIntent)
         CcKind.Bluetooth -> bluetoothIntent != null
-        CcKind.Search, CcKind.Settings -> true
+        CcKind.Search, CcKind.Settings, CcKind.Buttons -> true
         CcKind.Volume -> !audio.isVolumeFixed && audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) > 0
     }
 
@@ -73,6 +74,7 @@ class SystemControls(private val service: AccessibilityService) {
             CcKind.Bluetooth -> bluetoothIntent?.let(::start)
             CcKind.Search -> start(Intent(service, SearchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             CcKind.Settings -> start(Intent(service, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            CcKind.Buttons -> start(Intent(service, ButtonsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             CcKind.Volume -> Unit
         }
     }

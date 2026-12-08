@@ -71,6 +71,9 @@
             android:taskAffinity="com.hamad.tvhome.search"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
+        <activity android:name=".system.ButtonsActivity" android:process=":system"
+            android:exported="false" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <!-- System-wide tvOS chrome: Control Center + App Switcher, drawn as accessibility overlays. -->
         <service
             android:name=".system.SystemUiService"

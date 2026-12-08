@@ -58,6 +58,11 @@ class SystemUiService : AccessibilityService() {
         },
     )
 
+    private val buttons by lazy { RemoteButtons(this) }
+    private val mouse by lazy { MouseCursor(this) }
+    private var holdTask: Runnable? = null
+    private var heldFired = false
+
     private var overlay: OverlayWindow? = null
     private var overlayState: OverlayState? = null
     /** Key codes whose DOWN an overlay consumed: their UP must not leak to the app below. */
@@ -94,6 +99,8 @@ class SystemUiService : AccessibilityService() {
     override fun onDestroy() {
         router.reset()
         dismissOverlayNow()
+        mouse.hide()
+        holdTask?.let(main::removeCallbacks)
         runCatching { unregisterReceiver(packageReceiver) }
         scope.cancel()
         super.onDestroy()
@@ -123,6 +130,20 @@ class SystemUiService : AccessibilityService() {
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
         if (code == KeyEvent.KEYCODE_HOME) return onHomeKey(event)
+        val first = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        val capture = RemoteButtons.capture
+        if (capture != null && first && code !in RemoteButtons.RESERVED && code != KeyEvent.KEYCODE_ESCAPE) {
+            RemoteButtons.capture = null
+            swallowUps += code
+            capture(code)
+            return true
+        }
+        if (code in swallowUps && code in buttons.keys()) {
+            if (event.action == KeyEvent.ACTION_UP) swallowUps.remove(code)
+            return true
+        }
+        if (onAssignedKey(event)) return true
+        if (overlay == null && mouse.active && mouse.onKey(event)) return true
         val shown = overlay
         if (shown == null) {
             return event.action == KeyEvent.ACTION_UP && swallowUps.remove(code)
@@ -146,6 +167,60 @@ class SystemUiService : AccessibilityService() {
             else -> shown.keys.dispatch(event)
         }
     }
+
+    /** An assigned button is consumed completely; apps below never see it. */
+    private fun onAssignedKey(event: KeyEvent): Boolean {
+        val code = event.keyCode
+        if (overlay != null || code !in buttons.keys()) return false
+        val press = buttons.get(code, false)
+        val hold = buttons.get(code, true)
+        if (press == RemoteAction.None && hold == RemoteAction.None) return false
+        // In cursor mode one tap of the cursor button returns to normal, even if it was set on hold.
+        if (mouse.active && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+            (press == RemoteAction.Mouse || hold == RemoteAction.Mouse)
+        ) {
+            mouse.hide()
+            say("Normal mode")
+            heldFired = true
+            swallowUps += code
+            return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.repeatCount == 0) {
+                heldFired = false
+                holdTask?.let(main::removeCallbacks)
+                holdTask = null
+                if (hold != RemoteAction.None) {
+                    holdTask = Runnable { heldFired = true; swallowUps += code; run(hold) }
+                        .also { main.postDelayed(it, HomeKeyRouter.LONG_PRESS_MS) }
+                }
+            }
+        } else {
+            holdTask?.let(main::removeCallbacks)
+            holdTask = null
+            if (!heldFired && !event.isCanceled) run(press)
+        }
+        return true
+    }
+
+    private fun run(action: RemoteAction) {
+        if (action != RemoteAction.Mouse && action != RemoteAction.Back && action != RemoteAction.None) mouse.hide()
+        when (action) {
+            RemoteAction.None -> Unit
+            RemoteAction.Mouse -> {
+                mouse.toggle(buttons.largeCursor)
+                say(if (mouse.active) "Cursor mode. Press the same button to exit." else "Normal mode")
+            }
+            RemoteAction.QuickMenu -> showControlCenter()
+            RemoteAction.Switcher -> showSwitcher()
+            RemoteAction.Home -> goHome()
+            RemoteAction.Back -> performGlobalAction(GLOBAL_ACTION_BACK)
+            RemoteAction.Search -> controls.perform(CcKind.Search)
+            RemoteAction.Settings -> controls.perform(CcKind.Settings)
+        }
+    }
+
+    private fun say(text: String) = android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun onHomeKey(event: KeyEvent): Boolean {
         val injectedBySystem = (event.flags and KeyEvent.FLAG_FROM_SYSTEM) != 0
@@ -208,6 +283,7 @@ class SystemUiService : AccessibilityService() {
     }
 
     private fun showControlCenter() {
+        mouse.hide()
         showOverlay { state ->
             ControlCenter(state, controls) { kind -> onControlSelected(kind) }
         }

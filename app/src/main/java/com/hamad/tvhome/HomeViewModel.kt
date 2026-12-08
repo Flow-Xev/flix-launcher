@@ -484,6 +484,26 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         launch(cardKey(rowId(p, r), title.id), productPage(title))
     }
 
+    /** What a screen reader should say for the current focus (focus here is virtual). */
+    fun spokenFocus(): String {
+        sheet?.let { return it.actions[it.focus].label }
+        val p = page
+        return when (p.row) {
+            Zone.BAR -> when (barSlot) {
+                Bar.SEARCH -> "Search"
+                Bar.SETTINGS -> "Settings"
+                else -> Bar.tabAt(barSlot)?.label.orEmpty()
+            }
+            Zone.HERO -> p.heroItem?.let {
+                "${it.title.name}, ${if (p.heroButton == ShelfNav.MORE_INFO) "More info" else "Play"}"
+            }.orEmpty()
+            else -> if (tab == Tab.Apps) apps.getOrNull(p.gridFocus)?.label.orEmpty() else {
+                val col = p.col(rowId(p, p.row)).intValue
+                focusedApp(p)?.label ?: titleAt(p, p.row, col)?.name.orEmpty()
+            }
+        }
+    }
+
     private fun focusedApp(p: TabPage): AppEntry? =
         if (showsAppsRow(p) && p.row == 0) apps.getOrNull(p.col(APPS_ROW).intValue) else null
 
