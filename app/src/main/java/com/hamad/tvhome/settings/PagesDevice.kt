@@ -22,6 +22,7 @@ internal fun buildPage(dest: Dest, c: SettingsController, p: LauncherSettings): 
     Dest.StartAfter -> startAfterPage(c)
     Dest.HomeScreen -> homeScreenPage(c, p)
     Dest.Region -> regionPage(c, p)
+    Dest.StreamApp -> streamAppPage(c)
 }
 
 /** A navigation row: chevron, opens [intent] if it resolves, otherwise the row is left out. */

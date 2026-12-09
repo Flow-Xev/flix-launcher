@@ -32,6 +32,7 @@ internal sealed class Dest(val key: String) {
     data object About : Dest("about")
     data object Remotes : Dest("remotes")
     data object Apps : Dest("apps")
+    data object StreamApp : Dest("streamapp")
     data class App(val pkg: String) : Dest("app:$pkg")
     data object VideoAudio : Dest("video")
     data object ScreenSaver : Dest("screensaver")

@@ -52,6 +52,14 @@ class ButtonsActivity : ComponentActivity() {
                             store.set(code, hold, RemoteAction.entries[(action.ordinal + 1) % RemoteAction.entries.size])
                             version++
                         }
+                        if (action == RemoteAction.OpenApp) {
+                            val chosen = store.app(code, hold)
+                            Item("   ${if (hold) "Hold" else "Press"} opens: ${launchable.firstOrNull { it.first == chosen }?.second ?: "tap to choose"}") {
+                                val i = launchable.indexOfFirst { it.first == chosen }
+                                launchable.getOrNull((i + 1) % launchable.size.coerceAtLeast(1))?.let { store.setApp(code, hold, it.first) }
+                                version++
+                            }
+                        }
                     }
                     Item("Remove $name") { store.remove(code); version++ }
                 }
@@ -59,6 +67,15 @@ class ButtonsActivity : ComponentActivity() {
                 Item("Cursor size: ${if (large) "Large" else "Normal"}") { store.largeCursor = !large; version++ }
             }
         }
+    }
+
+    /** Installed apps a button can open, by name. */
+    private val launchable: List<Pair<String, String>> by lazy {
+        listOf(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER, android.content.Intent.CATEGORY_LAUNCHER)
+            .flatMap { packageManager.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(it), 0) }
+            .distinctBy { it.activityInfo.packageName }
+            .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
+            .sortedBy { it.second.lowercase() }
     }
 
     override fun onPause() {

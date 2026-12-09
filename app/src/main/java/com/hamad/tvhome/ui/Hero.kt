@@ -137,8 +137,10 @@ private fun TitleSwap(item: HeroItem) {
 private fun TitleBlock(item: HeroItem, modifier: Modifier = Modifier) {
     val t = item.title
     Column(modifier.width(HomeDims.OverviewW)) {
-        BasicText(item.attribution, style = Type.ShelfAttribution, maxLines = 1)
-        Spacer(Modifier.height(6.dp))
+        if (item.attribution.isNotBlank()) {
+            BasicText(item.attribution, style = Type.ShelfAttribution, maxLines = 1)
+            Spacer(Modifier.height(6.dp))
+        }
         TitleArt(item)
         if (t.meta.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))

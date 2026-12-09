@@ -5,18 +5,20 @@ import android.view.KeyEvent
 
 enum class RemoteAction(val label: String) {
     None("Nothing"), Mouse("Mouse cursor"), QuickMenu("Quick menu"), Switcher("App switcher"),
-    Home("Home"), Back("Back"), Search("Search"), Settings("Settings")
+    Home("Home"), Back("Back"), Search("Search"), Settings("Settings"), OpenApp("Open app")
 }
 
 /** Button assignments. Read and written only in the :system process. */
 class RemoteButtons(context: Context) {
     private val prefs = context.getSharedPreferences("remote", Context.MODE_PRIVATE)
 
-    fun keys(): List<Int> = prefs.all.keys.mapNotNull { it.removePrefix("press_").toIntOrNull() }.sorted()
+    fun keys(): List<Int> = prefs.all.keys.filter { it.startsWith("press_") }.mapNotNull { it.removePrefix("press_").toIntOrNull() }.sorted()
     fun get(code: Int, hold: Boolean): RemoteAction =
         RemoteAction.entries.firstOrNull { it.name == prefs.getString(name(code, hold), null) } ?: RemoteAction.None
     fun set(code: Int, hold: Boolean, action: RemoteAction) = prefs.edit().putString(name(code, hold), action.name).apply()
-    fun remove(code: Int) = prefs.edit().remove(name(code, false)).remove(name(code, true)).apply()
+    fun app(code: Int, hold: Boolean): String? = prefs.getString("app_" + name(code, hold), null)
+    fun setApp(code: Int, hold: Boolean, pkg: String) = prefs.edit().putString("app_" + name(code, hold), pkg).apply()
+    fun remove(code: Int) = prefs.edit().remove(name(code, false)).remove(name(code, true)).remove("app_" + name(code, false)).remove("app_" + name(code, true)).apply()
     var largeCursor: Boolean
         get() = prefs.getBoolean("large", true)
         set(v) = prefs.edit().putBoolean("large", v).apply()

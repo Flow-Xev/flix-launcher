@@ -330,7 +330,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         val p = page
         if (p.hero.size < 2) return
         p.heroPage = (p.heroPage + 1) % p.hero.size
-        p.autoAdvances += 1
+        // Not counted: automatic rotation keeps going; only paging by hand pauses it.
     }
 
     // ── Movement ─────────────────────────────────────────────────────────────────────────────
@@ -481,6 +481,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val title = titleAt(p, r, col) ?: return
+        Streamer.pick(getApplication(), allApps)?.let { return streamIn(cardKey(rowId(p, r), title.id), it, title.name) }
         launch(cardKey(rowId(p, r), title.id), productPage(title))
     }
 
@@ -509,6 +510,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Play opens the streaming app it's featured on, else one that carries it, else its trailer. */
     private fun play(item: HeroItem) {
+        Streamer.pick(getApplication(), allApps)?.let { return streamIn(KEY_PLAY, it, item.title.name) }
+        // No movie app installed: fall through to the featured provider / trailer.
         installedApp(item.providerPackage)?.let { return launch(KEY_PLAY, it.launchIntent) }
         pressedKey = KEY_PLAY
         viewModelScope.launch {
@@ -517,6 +520,16 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 .ifEmpty { if (region != FALLBACK_REGION) tmdb.watchProviders(t.tmdbId, t.mediaType, FALLBACK_REGION) else emptyList() }
             val carrier = ids.firstNotNullOfOrNull { installedApp(Providers.packageFor(it)) }
             launch(KEY_PLAY, carrier?.launchIntent ?: trailer(t))
+        }
+    }
+
+    /** Opens the app, then has it search for the title. */
+    private fun streamIn(key: String, app: AppEntry, name: String) {
+        val (intent, typed) = Streamer.intentFor(getApplication(), app.packageName, name, app.launchIntent)
+        launch(key, intent)
+        if (typed) viewModelScope.launch {
+            delay(600)
+            Streamer.requestSearch(getApplication(), app.packageName, name)
         }
     }
 

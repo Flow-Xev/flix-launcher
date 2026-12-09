@@ -27,6 +27,9 @@ enum class CcKind(@StringRes val label: Int, @DrawableRes val glyph: Int, val wi
     Search(R.string.sys_cc_search, R.drawable.sys_search),
     Settings(R.string.sys_cc_settings, R.drawable.sys_gear),
     Buttons(R.string.sys_cc_buttons, R.drawable.sys_gear),
+    Recents(R.string.sys_cc_recents, R.drawable.sys_apps),
+    Stream(R.string.sys_cc_stream, R.drawable.sys_play),
+    Cursor(R.string.sys_cc_cursor, R.drawable.sys_cursor),
     Volume(R.string.sys_cc_volume, R.drawable.sys_speaker, wide = true),
 }
 
@@ -61,7 +64,8 @@ class SystemControls(private val service: AccessibilityService) {
         CcKind.ScreenSaver -> resolves(screenSaverIntent)
         CcKind.Network -> resolves(wifiIntent)
         CcKind.Bluetooth -> bluetoothIntent != null
-        CcKind.Search, CcKind.Settings, CcKind.Buttons -> true
+        CcKind.Search, CcKind.Settings, CcKind.Buttons, CcKind.Recents, CcKind.Cursor -> true
+        CcKind.Stream -> streamIntent() != null
         CcKind.Volume -> !audio.isVolumeFixed && audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) > 0
     }
 
@@ -75,8 +79,18 @@ class SystemControls(private val service: AccessibilityService) {
             CcKind.Search -> start(Intent(service, SearchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             CcKind.Settings -> start(Intent(service, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             CcKind.Buttons -> start(Intent(service, ButtonsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            CcKind.Volume -> Unit
+            CcKind.Stream -> streamIntent()?.let(::start)
+            CcKind.Recents, CcKind.Cursor, CcKind.Volume -> Unit
         }
+    }
+
+    /** The movie app chosen in Settings, else a Castle app. */
+    private fun streamIntent(): Intent? {
+        val saved = service.getSharedPreferences("streaming", Context.MODE_MULTI_PROCESS).getString("app", null)
+        val pkg = saved ?: pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .firstOrNull { it.loadLabel(pm).contains("castle", ignoreCase = true) }?.activityInfo?.packageName
+        return pkg?.let { pm.getLeanbackLaunchIntentForPackage(it) ?: pm.getLaunchIntentForPackage(it) }
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     /** API 28+ GLOBAL_ACTION_LOCK_SCREEN puts the box to sleep; older builds start the dream. */

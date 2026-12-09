@@ -1,5 +1,7 @@
 package com.hamad.tvhome.settings
 
+import com.hamad.tvhome.Streamer
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -44,6 +46,16 @@ internal fun appPage(c: SettingsController, p: LauncherSettings, pkg: String): P
         app?.let { Art.Tile(it.tile) } ?: Art.AppGrid,
         listOfNotNull(
             app?.let { Item("open", c.s(R.string.settings_app_open), onClick = { c.open(Intent(it.launchIntent)) }) },
+            Item(
+                "stream",
+                "Play movies in this app",
+                c.onOff(Streamer.savedPackage(c.context) == pkg),
+                footer = "Movies on Home open here and the title is searched for you.",
+                onClick = {
+                    Streamer.setPackage(c.context, if (Streamer.savedPackage(c.context) == pkg) null else pkg)
+                    c.refresh()
+                },
+            ),
             Item(
                 "hide",
                 c.s(R.string.settings_app_hide),
@@ -239,6 +251,22 @@ internal fun homeScreenPage(c: SettingsController, p: LauncherSettings): PageSpe
             footer = c.s(R.string.settings_region_footer),
             onClick = { c.push(Dest.Region) },
         ),
+        Header("h.play", "Playing movies"),
+        Item(
+            "streamapp",
+            "Play movies in",
+            Streamer.pick(c.context, c.apps.orEmpty())?.label ?: c.s(R.string.settings_none),
+            chevron = true,
+            footer = "Every movie you pick on Home opens in this app. Castle is chosen automatically if installed.",
+            onClick = { c.push(Dest.StreamApp) },
+        ),
+        Item(
+            "autosearch",
+            "Search for me",
+            c.onOff(Streamer.autoSearch(c.context)),
+            footer = "Presses Search in that app and types the title. Needs the Quick Menu accessibility service.",
+            onClick = { Streamer.setAutoSearch(c.context, !Streamer.autoSearch(c.context)); c.refresh() },
+        ),
         Header("h.layout", c.s(R.string.settings_header_layout)),
         Item(
             "reset",
@@ -274,6 +302,34 @@ private fun resetAlert(c: SettingsController) = AlertSpec(
     ),
     focusIndex = 1,
 )
+
+/** Pick the one app every movie opens in. */
+internal fun streamAppPage(c: SettingsController): PageSpec {
+    val current = Streamer.pick(c.context, c.apps.orEmpty())?.packageName
+    val apps = c.apps.orEmpty().sortedWith(
+        compareByDescending<com.hamad.tvhome.AppEntry> { it.packageName == current }
+            .thenByDescending { it.label.contains("castle", ignoreCase = true) }
+            .thenBy { it.label.lowercase() },
+    )
+    return PageSpec(
+        "Play movies in",
+        Art.AppGrid,
+        if (apps.isEmpty()) listOf(Note("none", c.s(R.string.settings_apps_loading)))
+        else apps.map { app ->
+            Item(
+                "stream:${app.packageName}",
+                app.label,
+                checked = app.packageName == current,
+                icon = app.tile,
+                onClick = {
+                    Streamer.setPackage(c.context, app.packageName)
+                    c.refresh()
+                    c.pop()
+                },
+            )
+        },
+    )
+}
 
 internal fun regionPage(c: SettingsController, p: LauncherSettings): PageSpec {
     val codes = (REGIONS + p.contentRegion).distinct().sortedBy { countryName(it) }

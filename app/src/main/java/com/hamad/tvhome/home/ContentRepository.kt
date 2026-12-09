@@ -71,7 +71,7 @@ class ContentRepository(private val tmdb: TmdbClient) {
 
     private suspend fun heroItem(item: TmdbItem, provider: Provider?): HeroItem = HeroItem(
         title = title(item),
-        attribution = provider?.let { "Featured on ${it.name}" } ?: "Trending",
+        attribution = provider?.let { "Featured on ${it.name}" } ?: "",
         logoUrl = TmdbClient.image(tmdb.logoPath(item), LOGO_SIZE),
         providerPackage = provider?.packageName,
     )
