@@ -13,6 +13,9 @@ object Bar {
     const val SETTINGS = 5
     const val COUNT = 6
 
+    /** The weather pill at the top-left. Not part of the bar: Left from Search reaches it. */
+    const val WEATHER = 6
+
     fun slotOf(tab: Tab): Int = tab.ordinal + 1
     fun tabAt(slot: Int): Tab? = Tab.entries.getOrNull(slot - 1)
 }

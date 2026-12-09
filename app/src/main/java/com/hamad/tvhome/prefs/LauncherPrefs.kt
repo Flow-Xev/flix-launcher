@@ -11,6 +11,9 @@ import java.util.Locale
  * User-facing launcher preferences, shared by Home (reads), Settings (writes), the screensaver
  * and the system overlays. One process-wide instance; observe [state].
  */
+/** Widgets that start switched off so the first screen saver is calm; all ten can be turned on. */
+val DEFAULT_AMBIENT_HIDDEN: Set<String> = setOf("week", "wind", "air", "moon")
+
 data class LauncherSettings(
     val hiddenApps: Set<String> = emptySet(),
     /** TMDB watch-provider region for Top Shelf content (ISO 3166-1). */
@@ -21,6 +24,10 @@ data class LauncherSettings(
     val aerialShowPrayerTimes: Boolean = true,
     val aerialQuality4k: Boolean = false,
     val clickSounds: Boolean = true,
+    /** Weather screen saver: ids (AmbientWidget.id) the user switched off; empty = all ten show. */
+    val ambientHidden: Set<String> = DEFAULT_AMBIENT_HIDDEN,
+    /** City for Home's weather pill, the Weather screen and the screen saver (WeatherCities id). */
+    val weatherCity: String = "baghdad",
 )
 
 class LauncherPrefs private constructor(context: Context) {
@@ -39,6 +46,8 @@ class LauncherPrefs private constructor(context: Context) {
             .putBoolean(K_AERIAL_PRAYER, next.aerialShowPrayerTimes)
             .putBoolean(K_AERIAL_4K, next.aerialQuality4k)
             .putBoolean(K_CLICKS, next.clickSounds)
+            .putStringSet(K_AMBIENT, next.ambientHidden)
+            .putString(K_WEATHER_CITY, next.weatherCity)
             .apply()
         _state.value = next
     }
@@ -55,6 +64,8 @@ class LauncherPrefs private constructor(context: Context) {
             aerialShowPrayerTimes = prefs.getBoolean(K_AERIAL_PRAYER, d.aerialShowPrayerTimes),
             aerialQuality4k = prefs.getBoolean(K_AERIAL_4K, d.aerialQuality4k),
             clickSounds = prefs.getBoolean(K_CLICKS, d.clickSounds),
+            ambientHidden = prefs.getStringSet(K_AMBIENT, DEFAULT_AMBIENT_HIDDEN)?.toSet().orEmpty(),
+            weatherCity = prefs.getString(K_WEATHER_CITY, null) ?: d.weatherCity,
         )
     }
 
@@ -67,6 +78,8 @@ class LauncherPrefs private constructor(context: Context) {
         private const val K_AERIAL_PRAYER = "aerial_prayer"
         private const val K_AERIAL_4K = "aerial_4k"
         private const val K_CLICKS = "click_sounds"
+        private const val K_AMBIENT = "ambient_hidden"
+        private const val K_WEATHER_CITY = "weather_city"
 
         @Volatile private var instance: LauncherPrefs? = null
 

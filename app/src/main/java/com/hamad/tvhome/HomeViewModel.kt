@@ -26,6 +26,9 @@ import com.hamad.tvhome.prefs.LauncherSettings
 import com.hamad.tvhome.search.SearchActivity
 import com.hamad.tvhome.settings.SettingsActivity
 import com.hamad.tvhome.tmdb.TmdbClient
+import com.hamad.tvhome.weather.WeatherActivity
+import com.hamad.tvhome.weather.WeatherRepository
+import com.hamad.tvhome.weather.WeatherSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -56,6 +59,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val order = OrderStore(app)
     private val prefs = LauncherPrefs.get(app)
     private val tmdb = TmdbClient.get(app)
+    private val weatherRepo = WeatherRepository.get(app)
     private val content = ContentRepository(tmdb)
     private val _intents = MutableSharedFlow<Intent>(extraBufferCapacity = 4)
     val intents: SharedFlow<Intent> = _intents
@@ -91,6 +95,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     val page: TabPage get() = pages.getValue(tab)
 
+    /** Live weather for the pill at the top-left; null (pill hidden) until the first real answer. */
+    var weather by mutableStateOf<WeatherSnapshot?>(null)
+        private set
+
     /** Every installed app in the user's order, hidden ones included (they keep their place). */
     private var allApps: List<AppEntry> = emptyList()
     private var settings: LauncherSettings = prefs.state.value
@@ -103,6 +111,18 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         pages.getValue(Tab.Home).row = Zone.HERO
         reload()
         viewModelScope.launch { prefs.state.collect(::applySettings) }
+        viewModelScope.launch {
+            weatherRepo.snapshot.collect {
+                weather = it
+                if (it == null && barSlot == Bar.WEATHER) barSlot = Bar.slotOf(tab)
+            }
+        }
+        viewModelScope.launch {
+            while (true) {
+                weatherRepo.refresh()
+                delay(WEATHER_REFRESH_MS)
+            }
+        }
     }
 
     fun reload() {
@@ -134,6 +154,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         settings = next
         autoplay = next.topShelfAutoplay
         if (next.hiddenApps != prev.hiddenApps) publishApps()
+        if (next.weatherCity != prev.weatherCity) viewModelScope.launch { weatherRepo.refresh(force = true) }
         if (next.contentRegion != region) {
             region = next.contentRegion
             loads.values.forEach { it.cancel() }
@@ -338,6 +359,20 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private fun moveInBar(p: TabPage, dir: Dir) {
         when (dir) {
             Dir.Left, Dir.Right -> {
+                if (barSlot == Bar.WEATHER) {
+                    if (dir == Dir.Right) {
+                        barSlot = Bar.SEARCH
+                        tick()
+                    } else {
+                        nudge(dir)
+                    }
+                    return
+                }
+                if (barSlot == Bar.SEARCH && dir == Dir.Left && weather != null) {
+                    barSlot = Bar.WEATHER
+                    tick()
+                    return
+                }
                 val next = barSlot + dir.dx
                 if (next !in 0 until Bar.COUNT) return nudge(dir)
                 barSlot = next
@@ -464,8 +499,16 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         when (barSlot) {
             Bar.SEARCH -> launch(barKey(Bar.SEARCH), Intent(app, SearchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             Bar.SETTINGS -> launch(barKey(Bar.SETTINGS), Intent(app, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            Bar.WEATHER -> openWeather()
             else -> enterContent(p)
         }
+    }
+
+    /** Opens the full Weather screen (also reachable by tapping or clicking the pill). */
+    fun openWeather() {
+        if (weather == null) return
+        val app = getApplication<Application>()
+        launch(barKey(Bar.WEATHER), Intent(app, WeatherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun selectHero(p: TabPage) {
@@ -496,6 +539,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             Zone.BAR -> when (barSlot) {
                 Bar.SEARCH -> "Search"
                 Bar.SETTINGS -> "Settings"
+                Bar.WEATHER -> weather?.let { "Weather, ${it.city.name}, ${it.temp} degrees, ${com.hamad.tvhome.weather.WeatherCodes.label(it.code, it.isDay)}" }.orEmpty()
                 else -> Bar.tabAt(barSlot)?.label.orEmpty()
             }
             Zone.HERO -> p.heroItem?.let {
@@ -643,6 +687,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         private const val FALLBACK_REGION = "US"
         private const val PRESS_MS = 120L
         private const val PREFETCH_DELAY_MS = 4_000L
+        private const val WEATHER_REFRESH_MS = 20L * 60 * 1000
 
         fun barKey(slot: Int) = "bar:$slot"
         fun cardKey(rowId: String, titleId: String) = "card:$rowId/$titleId"

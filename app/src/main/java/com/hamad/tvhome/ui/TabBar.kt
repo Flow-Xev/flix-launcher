@@ -61,7 +61,7 @@ private const val PRESS_DIP = 0.94f
 
 /**
  * tvOS 26's floating Liquid Glass tab bar, top-centre: Search · Home · Movies · TV Shows · Apps ·
- * Settings, with the time at the top-right. It is there while focus is on it or on the hero and
+ * Settings, with the clock, weather and network status in the corners (see [HomeStatus]). It is there while focus is on it or on the hero and
  * slides away as the page scrolls into the rows. [shown] is derived from the page scroll target.
  */
 @Composable
@@ -100,7 +100,7 @@ fun TabBar(vm: HomeViewModel, shown: State<Boolean>, modifier: Modifier = Modifi
                 BarGlyph(vm, Bar.SETTINGS, R.drawable.ic_gear, bounds)
             }
         }
-        Clock(Modifier.align(Alignment.TopEnd).padding(top = HomeDims.BarTop + 8.dp, end = TvDims.SafeH))
+        HomeStatus(vm)
     }
 }
 
@@ -214,9 +214,9 @@ private fun Modifier.pressDip(pressed: Boolean): Modifier = graphicsLayer {
 
 private val PILL_SPRING = spring<Float>(dampingRatio = 0.86f, stiffness = 520f)
 
-/** The time, top-right, ticking once a minute (one frame per minute, nothing in between). */
+/** The time, top-left, ticking once a minute (one frame per minute, nothing in between). */
 @Composable
-private fun Clock(modifier: Modifier = Modifier) {
+internal fun Clock(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
     val format = remember(pattern) { SimpleDateFormat(pattern, Locale.US) }

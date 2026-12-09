@@ -38,6 +38,8 @@ internal sealed class Dest(val key: String) {
     data object ScreenSaver : Dest("screensaver")
     data object ScreenSaverType : Dest("screensaver.type")
     data object StartAfter : Dest("screensaver.start")
+    data object ScreenSaverWidgets : Dest("screensaver.widgets")
+    data object WeatherCity : Dest("screensaver.city")
     data object Network : Dest("network")
     data object HomeScreen : Dest("home")
     data object Region : Dest("home.region")
@@ -47,7 +49,7 @@ internal sealed class Dest(val key: String) {
         private val fixed by lazy {
             listOf(
                 Root, General, About, Remotes, Apps, VideoAudio, ScreenSaver, ScreenSaverType,
-                StartAfter, Network, HomeScreen, Region, System,
+                StartAfter, ScreenSaverWidgets, WeatherCity, Network, HomeScreen, Region, System,
             ).associateBy { it.key }
         }
 

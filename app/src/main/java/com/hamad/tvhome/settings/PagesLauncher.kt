@@ -7,7 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import com.hamad.tvhome.R
+import com.hamad.tvhome.ambient.AmbientWidget
 import com.hamad.tvhome.prefs.LauncherSettings
+import com.hamad.tvhome.weather.WeatherCities
 import java.util.Locale
 
 private val TIMEOUT_MINUTES = listOf(2, 5, 10, 15, 30)
@@ -183,9 +185,62 @@ internal fun screenSaverPage(c: SettingsController, p: LauncherSettings): PageSp
                 footer = c.s(R.string.settings_4k_footer),
                 onClick = { c.prefs.update { it.copy(aerialQuality4k = !it.aerialQuality4k) } },
             ),
+            Header("h.weather", "Weather Screen Saver"),
+            Item(
+                "wcity",
+                "City",
+                WeatherCities.byId(p.weatherCity).name,
+                chevron = true,
+                footer = "Used by the Home weather pill, the Weather screen and the Weather screen saver.",
+                onClick = { c.push(Dest.WeatherCity) },
+            ),
+            Item(
+                "wwidgets",
+                "Widgets",
+                "${AmbientWidget.entries.count { it.id !in p.ambientHidden }} of ${AmbientWidget.entries.size}",
+                chevron = true,
+                footer = "Choose which of the ten floating widgets appear. Pick Weather as the screen saver type to see them.",
+                onClick = { c.push(Dest.ScreenSaverWidgets) },
+            ),
         ),
     )
 }
+
+/** The ten floating widgets, each switched on or off. */
+internal fun screenSaverWidgetsPage(c: SettingsController, p: LauncherSettings): PageSpec = PageSpec(
+    "Widgets",
+    Art.Landscape,
+    AmbientWidget.entries.map { w ->
+        val on = w.id !in p.ambientHidden
+        Item(
+            "w:${w.id}",
+            w.title,
+            c.onOff(on),
+            footer = w.blurb,
+            onClick = {
+                c.prefs.update {
+                    it.copy(ambientHidden = if (on) it.ambientHidden + w.id else it.ambientHidden - w.id)
+                }
+            },
+        )
+    },
+)
+
+internal fun weatherCityPage(c: SettingsController, p: LauncherSettings): PageSpec = PageSpec(
+    "City",
+    Art.Landscape,
+    WeatherCities.all.map { city ->
+        Item(
+            "c:${city.id}",
+            city.name,
+            checked = city.id == p.weatherCity,
+            onClick = {
+                c.prefs.update { it.copy(weatherCity = city.id) }
+                c.pop()
+            },
+        )
+    },
+)
 
 internal fun screenSaverTypePage(c: SettingsController): PageSpec {
     val i = c.info
