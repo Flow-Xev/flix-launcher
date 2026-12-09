@@ -22,6 +22,11 @@ import java.util.concurrent.TimeUnit
 
 object WeatherCities {
     val all = listOf(
+        WeatherCity("anantnag", "Anantnag", 33.7311, 75.1487),
+        WeatherCity("srinagar", "Srinagar", 34.0837, 74.7973),
+        WeatherCity("jammu", "Jammu", 32.7266, 74.8570),
+        WeatherCity("delhi", "Delhi", 28.6139, 77.2090),
+        WeatherCity("mumbai", "Mumbai", 19.0760, 72.8777),
         WeatherCity("baghdad", "Baghdad", 33.3152, 44.3661),
         WeatherCity("basra", "Basra", 30.5085, 47.7804),
         WeatherCity("erbil", "Erbil", 36.1912, 44.0092),

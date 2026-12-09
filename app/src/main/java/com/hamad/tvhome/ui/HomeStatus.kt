@@ -53,7 +53,7 @@ private const val FOCUS_LIFT_WX = 0.08f
 /**
  * The top corners of Home. Top-left: the clock and, next to it, the weather pill (live glyph,
  * temperature, city) — reached with Left from Search, opens the full Weather screen. Top-right:
- * the Wi-Fi network (just the logo when offline) and Bluetooth. Event-driven: nothing here
+ * two pills: Wi-Fi (the network name, or just the logo when offline; opens Wi-Fi settings) and Bluetooth (opens Bluetooth settings). Event-driven: nothing here
  * animates at rest, so Home still renders zero idle frames.
  */
 @Composable
@@ -79,8 +79,10 @@ fun HomeStatus(vm: HomeViewModel, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            WifiChip(device)
-            StatusGlyph(R.drawable.sys_bluetooth, if (device.bluetooth) 1f else 0.4f)
+            StatusPill(vm, Bar.STATUS, vm::openWifiSettings) { WifiChip(device) }
+            StatusPill(vm, Bar.BLUETOOTH, vm::openBluetoothSettings) {
+                StatusGlyph(R.drawable.sys_bluetooth, if (device.bluetooth) 1f else 0.4f)
+            }
         }
     }
 }
@@ -143,6 +145,28 @@ private fun WeatherThumb(w: WeatherSnapshot) {
     ) {
         GlyphIcon(weatherGlyph(w.code, w.isDay), 22.dp)
     }
+}
+
+/** One glass pill (Wi-Fi, or Bluetooth) at the top-right; focus, tap and press match the weather pill. */
+@Composable
+private fun StatusPill(vm: HomeViewModel, slot: Int, onOpen: () -> Unit, content: @Composable () -> Unit) {
+    val focused by remember { derivedStateOf { vm.page.row == Zone.BAR && vm.barSlot == slot } }
+    val focus by animateFloatAsState(if (focused) 1f else 0f, TvMotion.focus(), label = "statusPill$slot")
+    val pressed = vm.pressedKey == HomeViewModel.barKey(slot)
+    Row(
+        Modifier
+            .height(HomeDims.BarH)
+            .graphicsLayer {
+                val s = (1f + FOCUS_LIFT_WX * focus) * (if (pressed) PRESS_DIP_WX else 1f)
+                scaleX = s
+                scaleY = s
+            }
+            .liquidGlass(TvShapes.Capsule, intensity = 0.35f + 0.65f * focus)
+            .border(2.dp, Color.White.copy(alpha = focus), TvShapes.Capsule)
+            .pointerInput(slot) { detectTapGestures { onOpen() } }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
 }
 
 @Composable

@@ -34,6 +34,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
 #wpill:hover{border-color:#fff}
 #wpill .th{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #wpill small{color:var(--fg2);font-size:15px;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status:hover{outline:2px solid #fff}
 .status{display:flex;align-items:center;gap:6px;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .bar{position:absolute;top:23px;left:50%;transform:translateX(-50%);height:34px;display:flex;align-items:center;padding:0 4px;gap:2px;z-index:5}
 .bar div{height:28px;padding:0 15px;display:flex;align-items:center;font-size:15px;border-radius:99px;color:var(--fg2);cursor:pointer;transition:background .2s,color .2s}
@@ -109,7 +110,7 @@ $('#home').innerHTML=hero+`
 <div class="top" style="left:40px"><span class="clock">${clock()}</span>
 <div id="wpill" class="pill btn" data-a="wx">${th}<span>${temp()}°</span><small>Baghdad</small></div></div>
 <div class="bar pill"><div class="g">🔍︎</div>${TABS.map(t=>`<div data-t="${t}" class="${t===S.tab?'sel':''}">${t}</div>`).join('')}<div class="g">⚙︎</div></div>
-<div class="top status" style="right:40px">${wifi(1)}<span>Home-WiFi</span>${bt}</div>`+rows}
+<div class="top status pill btn" data-a="wifi" style="right:40px;padding:0 14px;gap:10px">${wifi(1)}<span>Home-WiFi</span>${bt}</div>`+rows}
 const sparkT=i=>temp()+[0,1,2,1,0,-1][i];
 const T=x=>`<div class="tag">${x}</div>`;
 const hh=i=>{const h=(new Date().getHours()+i)%24;return h%12||12};
@@ -167,11 +168,12 @@ document.querySelectorAll('.fl').forEach(e=>{const i=+e.dataset.i;e.style.transf
 function loop(t){const v=S.view;if(v==='weather')draw($('#cw'),t/1000);else if(v==='saver'){draw($('#cs'),t/1000);float(t/1000)}requestAnimationFrame(loop)}
 /* nav + render */
 function show(v){S.view=v;['home','weather','saver'].forEach(x=>$('#'+x).classList.toggle('on',x===v));if(v==='weather')weather();if(v==='saver')saver();if(v==='home')home();ctl()}
+function toast(){const e=document.createElement('div');e.textContent='Opens Wi-Fi settings';e.style.cssText='position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 18px;border-radius:99px;font-size:14px;z-index:20';$('#stage').append(e);setTimeout(()=>e.remove(),1400)}
 function ctl(){$('#c3').innerHTML=S.view==='saver'?WID.map(w=>`<span class="${S.hidden.has(w[0])?'':'a'}" data-w="${w[0]}">${w[1]}</span>`).join(''):'';
 $('#c1').innerHTML=['home','weather','saver'].map(v=>`<span class="${S.view===v?'a':''}" data-v="${v}">${{home:'Home',weather:'Weather screen',saver:'Screen saver'}[v]}</span>`).join('');
 $('#c2').innerHTML=Object.keys(NAMES).map(k=>`<span class="${S.sky===k?'a':''}" data-s="${k}">${NAMES[k]}</span>`).join('')+`<span class="${S.night?'a':''}" data-n="1">${S.night?'🌙 Night':'☀︎ Day'}</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t],[data-v],[data-s],[data-n],[data-w]');if(!t)return;
-const d=t.dataset;if(d.a==='wx')show('weather');else if(d.a==='home')show('home');else if(d.t){S.tab=d.t;home()}else if(d.v)show(d.v);else if(d.s){S.sky=d.s;show(S.view)}else if(d.n){S.night=!S.night;show(S.view)}else if(d.w){S.hidden.has(d.w)?S.hidden.delete(d.w):S.hidden.add(d.w);show('saver')}});
+const d=t.dataset;if(d.a==='wx')show('weather');else if(d.a==='wifi')toast();else if(d.a==='home')show('home');else if(d.t){S.tab=d.t;home()}else if(d.v)show(d.v);else if(d.s){S.sky=d.s;show(S.view)}else if(d.n){S.night=!S.night;show(S.view)}else if(d.w){S.hidden.has(d.w)?S.hidden.delete(d.w):S.hidden.add(d.w);show('saver')}});
 $('#saver').addEventListener('click',()=>show('home'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')show('home')});
 function fit(){const w=$('#wrap'),s=Math.min(innerWidth/960,(innerHeight-150)/540);w.style.transform=`scale(${s})`;w.style.margin=`${(540*s-540)/2}px ${(960*s-960)/2}px`}

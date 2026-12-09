@@ -27,7 +27,7 @@ data class LauncherSettings(
     /** Weather screen saver: ids (AmbientWidget.id) the user switched off; empty = all ten show. */
     val ambientHidden: Set<String> = DEFAULT_AMBIENT_HIDDEN,
     /** City for Home's weather pill, the Weather screen and the screen saver (WeatherCities id). */
-    val weatherCity: String = "baghdad",
+    val weatherCity: String = "anantnag",
 )
 
 class LauncherPrefs private constructor(context: Context) {

@@ -359,6 +359,25 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private fun moveInBar(p: TabPage, dir: Dir) {
         when (dir) {
             Dir.Left, Dir.Right -> {
+                if (barSlot == Bar.BLUETOOTH) {
+                    if (dir == Dir.Left) {
+                        barSlot = Bar.STATUS
+                        tick()
+                    } else {
+                        nudge(dir)
+                    }
+                    return
+                }
+                if (barSlot == Bar.STATUS) {
+                    barSlot = if (dir == Dir.Left) Bar.SETTINGS else Bar.BLUETOOTH
+                    tick()
+                    return
+                }
+                if (barSlot == Bar.SETTINGS && dir == Dir.Right) {
+                    barSlot = Bar.STATUS
+                    tick()
+                    return
+                }
                 if (barSlot == Bar.WEATHER) {
                     if (dir == Dir.Right) {
                         barSlot = Bar.SEARCH
@@ -500,6 +519,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             Bar.SEARCH -> launch(barKey(Bar.SEARCH), Intent(app, SearchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             Bar.SETTINGS -> launch(barKey(Bar.SETTINGS), Intent(app, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             Bar.WEATHER -> openWeather()
+            Bar.STATUS -> openWifiSettings()
+            Bar.BLUETOOTH -> openBluetoothSettings()
             else -> enterContent(p)
         }
     }
@@ -509,6 +530,27 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         if (weather == null) return
         val app = getApplication<Application>()
         launch(barKey(Bar.WEATHER), Intent(app, WeatherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Opens the system Wi-Fi settings (also reachable by tapping or clicking the Wi-Fi pill). */
+    fun openWifiSettings() {
+        val app = getApplication<Application>()
+        val intent = listOf(
+            Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
+            Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+            Intent(android.provider.Settings.ACTION_SETTINGS),
+        ).firstOrNull { app.packageManager.resolveActivity(it, 0) != null } ?: return
+        launch(barKey(Bar.STATUS), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Opens the system Bluetooth settings (also reachable by tapping or clicking the Bluetooth pill). */
+    fun openBluetoothSettings() {
+        val app = getApplication<Application>()
+        val intent = listOf(
+            Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS),
+            Intent(android.provider.Settings.ACTION_SETTINGS),
+        ).firstOrNull { app.packageManager.resolveActivity(it, 0) != null } ?: return
+        launch(barKey(Bar.BLUETOOTH), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun selectHero(p: TabPage) {
@@ -539,6 +581,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             Zone.BAR -> when (barSlot) {
                 Bar.SEARCH -> "Search"
                 Bar.SETTINGS -> "Settings"
+                Bar.STATUS -> "Wi-Fi settings"
+                Bar.BLUETOOTH -> "Bluetooth settings"
                 Bar.WEATHER -> weather?.let { "Weather, ${it.city.name}, ${it.temp} degrees, ${com.hamad.tvhome.weather.WeatherCodes.label(it.code, it.isDay)}" }.orEmpty()
                 else -> Bar.tabAt(barSlot)?.label.orEmpty()
             }
