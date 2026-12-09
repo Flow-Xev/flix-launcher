@@ -40,6 +40,21 @@ object Streamer {
         return launcher to true
     }
 
+    /** Package and name of the movie app, found without the launcher's app catalogue. */
+    fun resolve(c: Context): Pair<String, String>? {
+        val pm = c.packageManager
+        fun label(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+        savedPackage(c)?.let { pkg ->
+            if (pm.getLaunchIntentForPackage(pkg) != null || pm.getLeanbackLaunchIntentForPackage(pkg) != null) {
+                label(pkg)?.let { return pkg to it }
+            }
+        }
+        return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)
+            .flatMap { pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(it), 0) }
+            .firstOrNull { it.loadLabel(pm).contains("castle", ignoreCase = true) }
+            ?.let { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+    }
+
     /** Asks the accessibility service to press Search in [pkg] and type [query]. */
     fun requestSearch(c: Context, pkg: String, query: String) {
         if (!autoSearch(c)) return

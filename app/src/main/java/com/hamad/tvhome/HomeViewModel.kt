@@ -481,7 +481,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val title = titleAt(p, r, col) ?: return
-        Streamer.pick(getApplication(), allApps)?.let { return streamIn(cardKey(rowId(p, r), title.id), it, title.name) }
+        // Home plays straight away; Movies and TV Shows open the page with the Open in Castle button.
+        if (p.tab == Tab.Home) {
+            Streamer.pick(getApplication(), allApps)?.let { return streamIn(cardKey(rowId(p, r), title.id), it, title.name) }
+        }
         launch(cardKey(rowId(p, r), title.id), productPage(title))
     }
 
